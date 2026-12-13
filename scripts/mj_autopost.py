@@ -185,7 +185,7 @@ def mannequin_sentence(shot: dict):
 
 
 def compose(shot: dict, defaults: dict) -> str:
-    """按固定骨架拼提示词：焦段→机位→景别→构图→人偶→互动→环境→光线→颜色→画风→参数。"""
+    """按固定骨架拼提示词：焦段→机位→景别→构图→参照物/主体→互动→环境→光线→颜色→画风→参数。"""
     if shot.get("prompt"):
         return str(shot["prompt"]).strip()
 
@@ -202,10 +202,15 @@ def compose(shot: dict, defaults: dict) -> str:
             parts.append(value)
 
     mannequin = mannequin_sentence(shot)
+    proxy = ""
     if mannequin:
         parts.append(mannequin)
+    else:
+        proxy = str(shot.get("proxy") or "").strip()
+        if proxy:
+            parts.append(proxy)
 
-    for key in ("animal", "interaction", "scene", "light", "color"):
+    for key in ("animal", "subject", "interaction", "scene", "light", "color"):
         value = pick(key)
         if value:
             parts.append(value)
@@ -214,8 +219,11 @@ def compose(shot: dict, defaults: dict) -> str:
     if style:
         parts.append(style)
 
-    if mannequin and "only the mannequin is matte grey" not in " ".join(parts).lower():
+    combined = " ".join(parts).lower()
+    if mannequin and "only the mannequin is matte grey" not in combined:
         parts.append(COLOR_GATE)
+    elif proxy and "only the proxy is matte grey" not in combined:
+        parts.append("only the proxy is matte grey, the rest of the scene in full rich color")
 
     params = pick("params")
     if params:
@@ -280,6 +288,13 @@ def lint_prompt(prompt: str, shot: dict, defaults: dict, mode: str = "gen"):
         for word in ("monochrome", "grayscale", "clay render", "white model", "desaturated"):
             if word not in no_segment:
                 warnings.append(f"--no 里缺少防发灰词 {word}")
+    else:
+        if mode != "erase":
+            if str(shot.get("proxy") or "").strip() and "only the proxy is matte grey" not in low:
+                warnings.append("缺少颜色锚点句：only the proxy is matte grey, the rest of the scene in full rich color")
+            for word in ("monochrome", "grayscale", "clay render", "white model", "desaturated"):
+                if word not in no_segment:
+                    warnings.append(f"--no 里缺少防发灰词 {word}")
 
     if re.search(r"\btiger\b", low) and not re.search(r"\bcat\b|\bkitten\b", no_segment):
         warnings.append("画老虎时建议在 --no 里加 cat, kitten")

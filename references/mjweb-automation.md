@@ -107,6 +107,8 @@ python3 scripts/mj_autopost.py batch --brief scripts/example-brief.json --force
 | `aspect` | 画幅，如 `3:2`、`4:5`、`9:16`；脚本会自动补 `--ar` |
 | `focal` / `camera` / `framing` / `composition` | 焦段、机位、景别、构图，按骨架顺序拼 |
 | `mannequin` | `true` / 姿势字符串 / `{size, pose, extra}`；`false` 表示不画人偶 |
+| `proxy` | 非人物参照物描述；`mannequin: false` 时拼接，例：`a matte neutral grey product dummy ... at real-world scale` |
+| `subject` | 动物/产品/场景主体描述；`animal` 的通用别名 |
 | `animal` / `interaction` / `scene` / `light` / `color` | 动物、互动、环境、光线、颜色 |
 | `params` | MJ 参数，如 `--style raw --s 100` |
 | `negative` / `negative_extra` | `--no` 列表；`negative` 覆盖默认，`negative_extra` 追加 |
