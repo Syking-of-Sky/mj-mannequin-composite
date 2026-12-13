@@ -18,8 +18,9 @@
 
 ## 包含什么
 
-- **SKILL.md**：完整六步流水线、提示词铁律、擦除与合成边界
-- **references/**：角色配色与提示词骨架、翻车对照表、故事线排布、棚拍与合成验收
+- **SKILL.md**：完整六步流水线（定角色配色、写提示词、翻车纠错、故事线、棚拍、擦除合成与验收），每一步的规则、原因、示例都完整保留，不做摘要压缩
+- **references/examples.md**：白虎雨巷、维琳娜茶会两条定稿 prompt 与逐条修正说明
+- **references/mjweb-automation.md**：mjweb 配置、brief 字段、脚本命令、输出结构、擦除边界与排错
 - **scripts/mj_autopost.py**：走 mjweb 原生异步 API 的自动化脚本
   - `lint`：检查提示词是否踩了已知翻车规则（不耗额度）
   - `gen`：单镜头出图
